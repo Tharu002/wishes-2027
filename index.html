@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wishes by Tharu — Cheers to 2027</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            midnight: '#0b1021',
+            sapphire: '#111833',
+            sapphireLight: '#18234a',
+            ivory: '#fff8ee',
+            mist: '#b7c0d8',
+            gold: '#f6c96e',
+            champagne: '#ffe29f',
+            roseSpark: '#ff9a8b'
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"DM Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="text-ivory min-h-screen relative overflow-x-hidden">
+  <div id="scroll-progress" aria-hidden="true"></div>
+  <div class="ambient-glow" aria-hidden="true"></div>
+  <canvas id="global-fireworks" aria-hidden="true"></canvas>
+
+  <div id="toast" role="status" aria-live="polite"
+    class="px-5 py-3 rounded-full border border-gold/50 bg-sapphire/95 backdrop-blur-md text-ivory font-mono text-[10px] uppercase tracking-[0.18em] shadow-[0_10px_30px_rgba(0,0,0,0.45)] flex items-center gap-2 whitespace-nowrap">
+    <span class="text-gold">✦</span>
+    <span id="toast-text">Copied to clipboard!</span>
+  </div>
+
+  <div id="cursor-ring" aria-hidden="true"><span id="cursor-label"></span></div>
+  <div id="cursor-dot" aria-hidden="true"></div>
+
+  <header class="fixed top-0 left-0 right-0 z-40 border-b border-hairline bg-midnight/80 backdrop-blur-md">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 h-16 flex items-center justify-between gap-3">
+      <a href="#top" class="flex items-center gap-2.5 group min-h-[44px]" data-cursor="TOP">
+        <span class="font-serif italic text-xl sm:text-2xl font-medium tracking-wide gold-gradient-text">Tharu's 2027</span>
+        <span class="hidden sm:inline-block w-px h-4 bg-ivory/20"></span>
+        <span class="hidden sm:inline-block font-mono text-[10px] uppercase tracking-[0.2em] text-mist">New Year Wishes</span>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-7 font-mono text-[10px] uppercase tracking-[0.2em] text-mist">
+        <a href="#countdown" class="hover:text-champagne transition-colors" data-cursor="TIME">Countdown</a>
+        <a href="#wishes" class="hover:text-champagne transition-colors" data-cursor="READ">Wishes</a>
+        <a href="#constellation" class="hover:text-champagne transition-colors" data-cursor="SKY">Wish Sky</a>
+        <a href="#capsule" class="hover:text-champagne transition-colors" data-cursor="SEAL">Capsule</a>
+        <a href="#share-wish" class="hover:text-champagne transition-colors" data-cursor="SHARE">Send Wish</a>
+        <a href="#creator" class="hover:text-roseSpark transition-colors" data-cursor="THARU">By Tharu</a>
+      </nav>
+
+      <div class="flex items-center gap-2 sm:gap-4">
+        <span id="nav-clock" class="hidden sm:inline-block font-mono text-[10px] tracking-[0.14em] text-champagne/90 tabular-nums">
+          --:--:--
+        </span>
+        <button id="sound-toggle" type="button" data-cursor="AUDIO"
+          class="min-h-[38px] font-mono text-[10px] uppercase tracking-[0.16em] px-3 py-1.5 border border-gold/50 bg-sapphire/60 rounded-full text-gold hover:border-gold transition-colors flex items-center gap-2 focus:outline-none focus:ring-1 focus:ring-gold">
+          <span id="sound-dot" class="w-1.5 h-1.5 rounded-full bg-gold transition-colors"></span>
+          <span id="sound-label">Sound: ON</span>
+        </button>
+        <button id="mobile-menu-btn" type="button" aria-label="Open menu"
+          class="md:hidden min-h-[38px] min-w-[38px] flex items-center justify-center rounded-full border border-hairline text-ivory hover:border-gold/60 transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="mobile-menu" class="hidden md:hidden border-t border-hairline bg-sapphire/95 backdrop-blur-lg px-5 py-4 space-y-1">
+      <a href="#countdown" class="mobile-nav-link block py-3 font-mono text-xs uppercase tracking-[0.2em] text-ivory border-b border-hairline/60">Countdown</a>
+      <a href="#wishes" class="mobile-nav-link block py-3 font-mono text-xs uppercase tracking-[0.2em] text-ivory border-b border-hairline/60">Wishes & Reflections</a>
+      <a href="#constellation" class="mobile-nav-link block py-3 font-mono text-xs uppercase tracking-[0.2em] text-ivory border-b border-hairline/60">Wish Sky</a>
+      <a href="#capsule" class="mobile-nav-link block py-3 font-mono text-xs uppercase tracking-[0.2em] text-ivory border-b border-hairline/60">Time Capsule</a>
+      <a href="#share-wish" class="mobile-nav-link block py-3 font-mono text-xs uppercase tracking-[0.2em] text-champagne border-b border-hairline/60">Send a Wish</a>
+      <a href="#creator" class="mobile-nav-link block py-3 font-mono text-xs uppercase tracking-[0.2em] text-gold">Crafted by Tharu</a>
+    </div>
+  </header>
+
+  <main id="top" class="relative z-10">
+    <!-- HERO SECTION -->
+    <section class="relative min-h-[100svh] flex flex-col justify-between pt-24 pb-10 sm:pb-14 overflow-hidden border-b border-hairline">
+      <canvas id="hero-canvas" class="absolute inset-0 w-full h-full z-0" data-cursor="BURST"></canvas>
+      <div class="pointer-events-none absolute inset-0 z-[1] bg-[radial-gradient(ellipse_at_center,transparent_0%,rgba(11,16,33,0.38)_72%,rgba(11,16,33,0.88)_100%)]"></div>
+
+      <div class="relative z-10 max-w-[1440px] w-full mx-auto px-5 sm:px-8 lg:px-12 flex flex-wrap items-center justify-between gap-3 pointer-events-none">
+        <div class="font-mono text-[10px] uppercase tracking-[0.22em] text-champagne flex items-center gap-2.5">
+          <span class="w-5 h-px bg-gold/80"></span>
+          <span>New Year Edition · 2027</span>
+        </div>
+        <div class="font-mono text-[10px] uppercase tracking-[0.22em] text-mist">
+          A Personal Wish by <span class="text-gold font-medium">Tharu</span>
+        </div>
+      </div>
+
+      <div class="relative z-10 max-w-[1440px] w-full mx-auto px-5 sm:px-8 lg:px-12 my-auto py-8 sm:py-12 pointer-events-none">
+        <div class="max-w-4xl">
+          <p id="dedication-kicker" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-gold/30 bg-sapphire/50 backdrop-blur-sm font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.22em] text-champagne mb-6">
+            <span>✦</span> To Everyone Who Made 2026 Brighter
+          </p>
+          <h1 class="font-serif font-medium text-ivory leading-[0.98] tracking-[-0.02em] text-[clamp(3rem,9.2vw,7.6rem)]">
+            Cheers to <em class="italic gold-gradient-text font-normal">2027</em><br />
+            New Year, New Light.
+          </h1>
+          <p class="mt-6 sm:mt-8 max-w-xl text-sm sm:text-base md:text-lg text-mist leading-relaxed font-light">
+            Wishing you warm mornings, genuine laughter, bold dreams, and unforgettable moments all year long. Tap anywhere in the sky to launch a firework burst!
+          </p>
+        </div>
+
+        <div class="mt-8 sm:mt-10 flex flex-wrap items-center gap-3.5 sm:gap-5 pointer-events-auto">
+          <button id="illuminate-btn" type="button" data-cursor="BOOM"
+            class="min-h-[48px] px-7 py-3.5 rounded-full bg-gradient-to-r from-gold via-champagne to-roseSpark text-midnight font-mono text-[11px] font-medium uppercase tracking-[0.2em] shadow-[0_0_28px_rgba(246,201,110,0.28)] hover:brightness-110 active:scale-95 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-champagne">
+            Launch Fireworks
+          </button>
+          <a href="#wishes" data-cursor="WISHES"
+            class="min-h-[48px] inline-flex items-center gap-2 px-6 py-3.5 rounded-full border border-hairline bg-sapphire/45 backdrop-blur-sm font-mono text-[11px] uppercase tracking-[0.2em] text-ivory hover:border-gold/70 hover:text-champagne transition-colors">
+            Read Wishes <span aria-hidden="true">↓</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="relative z-10 max-w-[1440px] w-full mx-auto px-5 sm:px-8 lg:px-12 flex flex-wrap items-end justify-between gap-3 pointer-events-none">
+        <div class="font-mono text-[10px] uppercase tracking-[0.18em] text-mist/90">
+          Tap or click anywhere to celebrate ✨
+        </div>
+        <div class="font-mono text-[10px] uppercase tracking-[0.18em] text-ivory/90">
+          From <span id="dedication-sender" class="text-gold font-medium">Tharu</span> with gratitude
+        </div>
+      </div>
+    </section>
+
+    <!-- LIVE 2027 COUNTDOWN -->
+    <section id="countdown" class="border-b border-hairline bg-sapphire/50">
+      <div class="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-16 sm:py-24">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 reveal">
+          <div>
+            <p class="font-mono text-[10px] uppercase tracking-[0.24em] text-gold mb-2.5">01 / Live Clock</p>
+            <h2 class="font-serif font-normal text-3xl sm:text-5xl text-ivory">
+              Every second toward <em class="italic gold-gradient-text">2027</em>
+            </h2>
+          </div>
+          <div class="inline-flex items-center gap-1 border border-hairline bg-midnight/60 rounded-full p-1 self-start md:self-auto" role="group" aria-label="Timezone toggle">
+            <button id="tz-local" type="button" data-cursor="LOCAL"
+              class="min-h-[38px] px-5 py-1.5 rounded-full font-mono text-[10px] uppercase tracking-[0.18em] bg-gold text-midnight font-medium transition-colors">
+              Local
+            </button>
+            <button id="tz-utc" type="button" data-cursor="UTC"
+              class="min-h-[38px] px-5 py-1.5 rounded-full font-mono text-[10px] uppercase tracking-[0.18em] text-mist hover:text-ivory transition-colors">
+              UTC
+            </button>
+          </div>
+        </div>
+
+        <div id="epoch-status" class="font-mono text-[11px] uppercase tracking-[0.18em] text-champagne/90 mb-6 reveal">
+          Countdown to January 1, 2027 · 00:00:00
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 reveal">
+          <div class="p-6 sm:p-8 rounded-2xl border border-hairline bg-midnight/60 backdrop-blur-sm text-center sm:text-left card-lift">
+            <div id="ep-days" class="font-serif font-medium text-5xl sm:text-7xl text-ivory tabular-nums leading-none">00</div>
+            <div class="mt-3 font-mono text-[10px] uppercase tracking-[0.22em] text-mist">Days</div>
+          </div>
+          <div class="p-6 sm:p-8 rounded-2xl border border-hairline bg-midnight/60 backdrop-blur-sm text-center sm:text-left card-lift">
+            <div id="ep-hours" class="font-serif font-medium text-5xl sm:text-7xl text-ivory tabular-nums leading-none">00</div>
+            <div class="mt-3 font-mono text-[10px] uppercase tracking-[0.22em] text-mist">Hours</div>
+          </div>
+          <div class="p-6 sm:p-8 rounded-2xl border border-hairline bg-midnight/60 backdrop-blur-sm text-center sm:text-left card-lift">
+            <div id="ep-mins" class="font-serif font-medium text-5xl sm:text-7xl text-ivory tabular-nums leading-none">00</div>
+            <div class="mt-3 font-mono text-[10px] uppercase tracking-[0.22em] text-mist">Minutes</div>
+          </div>
+          <div class="p-6 sm:p-8 rounded-2xl border border-gold/40 bg-gradient-to-br from-sapphireLight/90 to-midnight/80 text-center sm:text-left shadow-[0_0_25px_rgba(246,201,110,0.08)] card-lift">
+            <div id="ep-secs" class="font-serif font-medium text-5xl sm:text-7xl gold-gradient-text tabular-nums leading-none">00</div>
+            <div class="mt-3 font-mono text-[10px] uppercase tracking-[0.22em] text-champagne">Seconds</div>
+          </div>
+        </div>
+
+        <div class="mt-8 reveal">
+          <div class="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.18em] text-mist mb-2.5">
+            <span id="progress-label">Year Progress</span>
+            <span id="progress-pct" class="text-gold tabular-nums font-medium">0.00%</span>
+          </div>
+          <div class="w-full h-1.5 bg-ivory/10 rounded-full overflow-hidden">
+            <div id="progress-bar" class="h-full rounded-full bg-gradient-to-r from-gold via-champagne to-roseSpark transition-all duration-700" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WISH CARDS -->
+    <section id="wishes" class="border-b border-hairline">
+      <div class="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-16 sm:py-24">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-12 reveal">
+          <div class="lg:col-span-6">
+            <p class="font-mono text-[10px] uppercase tracking-[0.24em] text-gold mb-2.5">02 / Warm Reflections</p>
+            <h2 class="font-serif font-normal text-4xl sm:text-5xl leading-[1.06] text-ivory">
+              Four wishes for your <em class="italic gold-gradient-text">brightest year.</em>
+            </h2>
+          </div>
+          <div class="lg:col-span-5 lg:col-start-8 flex items-end">
+            <p class="text-sm sm:text-base text-mist leading-relaxed font-light">
+              A fresh chapter filled with energy, kindness, and adventure. Tap any card to open Tharu's full New Year message.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-5">
+          <article tabindex="0" role="button" data-essay="0" data-cursor="READ"
+            class="essay-card card-lift group md:col-span-7 p-7 sm:p-10 rounded-2xl border border-hairline bg-sapphire/50 hover:bg-sapphireLight/80 hover:border-gold/50 transition-all duration-300 cursor-pointer focus:outline-none focus:ring-1 focus:ring-gold flex flex-col justify-between min-h-[250px] sm:min-h-[290px] reveal">
+            <div class="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.2em] text-champagne/90">
+              <span>01 / Joy</span>
+              <span class="text-mist group-hover:text-gold transition-colors">Read Note ↗</span>
+            </div>
+            <div class="my-6">
+              <h3 class="font-serif font-medium text-3xl sm:text-5xl text-ivory group-hover:text-champagne transition-colors">
+                Endless Laughter
+              </h3>
+              <p class="mt-3 text-sm sm:text-base text-mist max-w-lg leading-relaxed font-light">
+                May your days be filled with spontaneous smiles, late-night talks with favorite people, and reasons to celebrate the little wins.
+              </p>
+            </div>
+            <div class="font-mono text-[10px] uppercase tracking-[0.18em] text-gold">Open full message →</div>
+          </article>
+
+          <article tabindex="0" role="button" data-essay="1" data-cursor="READ"
+            class="essay-card card-lift group md:col-span-5 p-7 sm:p-10 rounded-2xl border border-hairline bg-sapphire/50 hover:bg-sapphireLight/80 hover:border-roseSpark/50 transition-all duration-300 cursor-pointer focus:outline-none focus:ring-1 focus:ring-roseSpark flex flex-col justify-between min-h-[250px] sm:min-h-[290px] reveal">
+            <div class="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.2em] text-roseSpark">
+              <span>02 / Growth</span>
+              <span class="text-mist group-hover:text-roseSpark transition-colors">Read Note ↗</span>
+            </div>
+            <div class="my-6">
+              <h3 class="font-serif font-medium text-3xl sm:text-4xl text-ivory group-hover:text-champagne transition-colors">
+                Bold New Chapters
+              </h3>
+              <p class="mt-3 text-sm sm:text-base text-mist leading-relaxed font-light">
+                Here's to stepping outside your comfort zone, trusting your talent, and watching every seed you plant bloom.
+              </p>
+            </div>
+            <div class="font-mono text-[10px] uppercase tracking-[0.18em] text-roseSpark">Open full message →</div>
+          </article>
+
+          <article tabindex="0" role="button" data-essay="2" data-cursor="READ"
+            class="essay-card card-lift group md:col-span-5 p-7 sm:p-10 rounded-2xl border border-hairline bg-sapphire/50 hover:bg-sapphireLight/80 hover:border-gold/50 transition-all duration-300 cursor-pointer focus:outline-none focus:ring-1 focus:ring-gold flex flex-col justify-between min-h-[250px] sm:min-h-[290px] reveal">
+            <div class="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.2em] text-gold">
+              <span>03 / Peace</span>
+              <span class="text-mist group-hover:text-gold transition-colors">Read Note ↗</span>
+            </div>
+            <div class="my-6">
+              <h3 class="font-serif font-medium text-3xl sm:text-4xl text-ivory group-hover:text-champagne transition-colors">
+                Warmth & Friendship
+              </h3>
+              <p class="mt-3 text-sm sm:text-base text-mist leading-relaxed font-light">
+                May you stay surrounded by kindness, loyal friends, good health, and a peaceful mind in every season of 2027.
+              </p>
+            </div>
+            <div class="font-mono text-[10px] uppercase tracking-[0.18em] text-gold">Open full message →</div>
+          </article>
+
+          <article tabindex="0" role="button" data-essay="3" data-cursor="READ"
+            class="essay-card card-lift group md:col-span-7 p-7 sm:p-10 rounded-2xl border border-hairline bg-sapphire/50 hover:bg-sapphireLight/80 hover:border-champagne/50 transition-all duration-300 cursor-pointer focus:outline-none focus:ring-1 focus:ring-champagne flex flex-col justify-between min-h-[250px] sm:min-h-[290px] reveal">
+            <div class="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.2em] text-champagne">
+              <span>04 / Adventure</span>
+              <span class="text-mist group-hover:text-champagne transition-colors">Read Note ↗</span>
+            </div>
+            <div class="my-6">
+              <h3 class="font-serif font-medium text-3xl sm:text-5xl text-ivory group-hover:text-champagne transition-colors">
+                Unforgettable Moments
+              </h3>
+              <p class="mt-3 text-sm sm:text-base text-mist max-w-lg leading-relaxed font-light">
+                Say yes to new places, exciting projects, and happy surprises. Make 2027 a story you'll love telling forever.
+              </p>
+            </div>
+            <div class="font-mono text-[10px] uppercase tracking-[0.18em] text-champagne">Open full message →</div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- WISH SKY -->
+    <section id="constellation" class="border-b border-hairline bg-[#090d1c]">
+      <div class="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-16 sm:py-24">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8 reveal">
+          <div>
+            <p class="font-mono text-[10px] uppercase tracking-[0.24em] text-gold mb-2.5">03 / Interactive Wish Sky</p>
+            <h2 class="font-serif font-normal text-4xl sm:text-5xl text-ivory">
+              Light up a star for <em class="italic gold-gradient-text">2027</em>
+            </h2>
+          </div>
+          <p class="text-sm text-mist max-w-md font-light leading-relaxed">
+            Share a happy wish below to place a glowing star in the sky. Tap or hover any star to read wishes left behind.
+          </p>
+        </div>
+
+        <div class="relative w-full h-[320px] sm:h-[420px] rounded-2xl border border-hairline overflow-hidden bg-[radial-gradient(ellipse_at_top,#162044_0%,#090d1c_75%)] reveal">
+          <canvas id="sky-canvas" class="w-full h-full block" data-cursor="STAR"></canvas>
+
+          <div id="sky-tooltip" class="pointer-events-none absolute z-20 max-w-[260px] p-4 bg-midnight/95 border border-gold/50 backdrop-blur-md opacity-0 transition-opacity duration-200 rounded-xl shadow-2xl">
+            <p id="sky-tooltip-text" class="font-serif italic text-lg text-ivory leading-snug"></p>
+            <div class="mt-2 flex items-center justify-between gap-3 font-mono text-[9px] uppercase tracking-[0.16em] text-gold">
+              <span id="sky-tooltip-author"></span>
+              <span id="sky-tooltip-time" class="text-mist"></span>
+            </div>
+          </div>
+
+          <div class="pointer-events-none absolute bottom-3 left-4 right-4 flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.18em] text-mist/90">
+            <span id="sky-count">05 Stars Shining</span>
+            <span>Tap or hover a star</span>
+          </div>
+        </div>
+
+        <form id="sky-form" class="mt-5 grid grid-cols-1 sm:grid-cols-12 gap-3 reveal">
+          <input id="sky-input" type="text" maxlength="120" required placeholder="Write a joyful wish or dream for 2027..."
+            class="min-h-[48px] sm:col-span-7 bg-sapphire/70 border border-hairline px-5 py-3 text-sm text-ivory placeholder:text-mist/60 rounded-xl focus:outline-none focus:border-gold transition-colors" />
+          <input id="sky-author" type="text" maxlength="28" placeholder="Your name (optional)"
+            class="min-h-[48px] sm:col-span-3 bg-sapphire/70 border border-hairline px-5 py-3 text-sm text-ivory placeholder:text-mist/60 rounded-xl focus:outline-none focus:border-gold transition-colors" />
+          <button type="submit" data-cursor="WISH"
+            class="min-h-[48px] sm:col-span-2 px-6 py-3 rounded-xl bg-gradient-to-r from-gold to-champagne text-midnight font-mono text-[10px] font-medium uppercase tracking-[0.2em] hover:brightness-110 active:scale-95 transition-all">
+            Add Star
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- TIME CAPSULE -->
+    <section id="capsule" class="border-b border-hairline relative overflow-hidden">
+      <div class="pointer-events-none absolute -top-24 right-10 w-64 h-64 rounded-full bg-gold/10 blur-3xl orb-float"></div>
+      <div class="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-16 sm:py-24 relative z-10">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
+          <div class="lg:col-span-6 reveal">
+            <p class="font-mono text-[10px] uppercase tracking-[0.24em] text-roseSpark mb-2.5">04 / Time Capsule</p>
+            <h2 class="font-serif font-normal text-4xl sm:text-5xl text-ivory leading-tight">
+              Seal a promise <em class="italic gold-gradient-text">for 2027</em>
+            </h2>
+            <p class="mt-4 text-sm text-mist font-light leading-relaxed max-w-lg">
+              Write a cheerful note or promise to your future self or a friend. Sealing it locks your message in this browser's private vault.
+            </p>
+
+            <form id="dispatch-form" class="mt-7 space-y-4">
+              <div>
+                <label for="dispatch-to" class="block font-mono text-[10px] uppercase tracking-[0.2em] text-champagne mb-2">Recipient</label>
+                <input id="dispatch-to" type="text" maxlength="60" required placeholder="e.g., Future Me in December 2027"
+                  class="min-h-[48px] w-full bg-sapphire/60 border border-hairline px-4 py-3 text-sm text-ivory placeholder:text-mist/50 rounded-xl focus:outline-none focus:border-gold transition-colors" />
+              </div>
+              <div>
+                <label for="dispatch-body" class="block font-mono text-[10px] uppercase tracking-[0.2em] text-champagne mb-2">Your Message</label>
+                <textarea id="dispatch-body" rows="4" maxlength="600" required placeholder="What happy memory or goal do you want to achieve this year?"
+                  class="w-full bg-sapphire/60 border border-hairline p-4 text-sm text-ivory placeholder:text-mist/50 rounded-xl focus:outline-none focus:border-gold transition-colors resize-none"></textarea>
+              </div>
+              <div class="flex flex-wrap items-center gap-4 pt-1">
+                <button id="seal-btn" type="submit" data-cursor="SEAL"
+                  class="min-h-[48px] px-7 py-3 rounded-full bg-gradient-to-r from-roseSpark via-gold to-champagne text-midnight font-mono text-[10px] font-medium uppercase tracking-[0.2em] hover:brightness-110 active:scale-95 transition-all">
+                  Seal Time Capsule
+                </button>
+                <span id="seal-feedback" class="font-mono text-[10px] uppercase tracking-[0.16em] text-gold opacity-0 transition-opacity"></span>
+              </div>
+            </form>
+          </div>
+
+          <div class="lg:col-span-6 lg:border-l lg:border-hairline lg:pl-12 reveal">
+            <div class="flex items-center justify-between mb-5 pb-3 border-b border-hairline">
+              <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-mist">Saved Capsules</span>
+              <span id="vault-count" class="font-mono text-[10px] uppercase tracking-[0.2em] text-gold tabular-nums">0 Stored</span>
+            </div>
+            <div id="vault-list" class="space-y-3.5"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEND A WISH STUDIO -->
+    <section id="share-wish" class="border-b border-hairline bg-sapphire/30 relative overflow-hidden">
+      <div class="pointer-events-none absolute -bottom-28 -left-20 w-80 h-80 rounded-full bg-roseSpark/10 blur-3xl orb-float-slow"></div>
+      <div class="pointer-events-none absolute top-10 right-0 w-72 h-72 rounded-full bg-gold/10 blur-3xl orb-float"></div>
+
+      <div class="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-16 sm:py-24 relative z-10">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10 reveal">
+          <div>
+            <p class="font-mono text-[10px] uppercase tracking-[0.24em] text-gold mb-2.5">05 / Share The Joy</p>
+            <h2 class="font-serif font-normal text-4xl sm:text-5xl text-ivory leading-tight">
+              Send a wish to <em class="italic gold-gradient-text">someone special</em>
+            </h2>
+          </div>
+          <p class="text-sm sm:text-base text-mist max-w-md font-light leading-relaxed">
+            Personalize a 2027 greeting and send it via Email, WhatsApp, Instagram, or any app. Every shared message carries Tharu's permanent copyright mark.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
+          <div class="lg:col-span-6 p-6 sm:p-8 rounded-3xl border border-hairline bg-midnight/60 backdrop-blur-md reveal card-lift">
+            <div class="flex flex-wrap gap-2 mb-6">
+              <span class="font-mono text-[9px] uppercase tracking-[0.18em] text-mist self-center mr-1">Quick Presets:</span>
+              <button type="button" data-preset="Wishing you a joyful, healthy, and super successful 2027! May every dream you chase turn into reality." class="preset-btn px-3 py-1.5 rounded-full border border-hairline bg-sapphire/60 hover:border-gold/60 font-mono text-[9px] uppercase tracking-[0.14em] text-champagne transition-colors">Success & Joy</button>
+              <button type="button" data-preset="Happy New Year 2027! Thank you for being such an amazing part of my life. Here's to more laughter and memories!" class="preset-btn px-3 py-1.5 rounded-full border border-hairline bg-sapphire/60 hover:border-roseSpark/60 font-mono text-[9px] uppercase tracking-[0.14em] text-roseSpark transition-colors">Friends & Love</button>
+              <button type="button" data-preset="Cheers to 2027! New chapters, big wins, calm mornings, and unforgettable adventures ahead." class="preset-btn px-3 py-1.5 rounded-full border border-hairline bg-sapphire/60 hover:border-champagne/60 font-mono text-[9px] uppercase tracking-[0.14em] text-ivory transition-colors">Short & Bright</button>
+            </div>
+
+            <div class="space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="sw-recipient" class="block font-mono text-[10px] uppercase tracking-[0.2em] text-champagne mb-1.5">Recipient Name</label>
+                  <input id="sw-recipient" type="text" maxlength="50" placeholder="e.g., Dear Friend"
+                    class="min-h-[46px] w-full bg-sapphire/70 border border-hairline px-4 py-2.5 text-sm text-ivory placeholder:text-mist/50 rounded-xl focus:outline-none focus:border-gold transition-colors" />
+                </div>
+                <div>
+                  <label for="sw-sender" class="block font-mono text-[10px] uppercase tracking-[0.2em] text-champagne mb-1.5">Your Name</label>
+                  <input id="sw-sender" type="text" maxlength="40" placeholder="Your name"
+                    class="min-h-[46px] w-full bg-sapphire/70 border border-hairline px-4 py-2.5 text-sm text-ivory placeholder:text-mist/50 rounded-xl focus:outline-none focus:border-gold transition-colors" />
+                </div>
+              </div>
+
+              <div>
+                <label for="sw-email" class="block font-mono text-[10px] uppercase tracking-[0.2em] text-champagne mb-1.5">Recipient Email (optional, for Email button)</label>
+                <input id="sw-email" type="email" maxlength="100" placeholder="friend@example.com"
+                  class="min-h-[46px] w-full bg-sapphire/70 border border-hairline px-4 py-2.5 text-sm text-ivory placeholder:text-mist/50 rounded-xl focus:outline-none focus:border-gold transition-colors" />
+              </div>
+
+              <div>
+                <label for="sw-message" class="block font-mono text-[10px] uppercase tracking-[0.2em] text-champagne mb-1.5">Your 2027 Wish Message</label>
+                <textarea id="sw-message" rows="4" maxlength="500" placeholder="Write a warm New Year wish..."
+                  class="w-full bg-sapphire/70 border border-hairline p-4 text-sm text-ivory placeholder:text-mist/50 rounded-xl focus:outline-none focus:border-gold transition-colors resize-none">Wishing you a joyful, healthy, and super successful 2027! May every dream you chase turn into reality.</textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 flex flex-col justify-between gap-5 reveal">
+            <div class="p-7 sm:p-9 rounded-3xl border border-gold/40 bg-gradient-to-br from-sapphireLight/90 via-sapphire/85 to-midnight/95 shadow-[0_20px_50px_rgba(0,0,0,0.35)] relative overflow-hidden card-lift">
+              <div class="pointer-events-none absolute -top-12 -right-12 w-40 h-40 rounded-full bg-gold/15 blur-2xl"></div>
+              <div class="flex items-center justify-between mb-5 font-mono text-[10px] uppercase tracking-[0.22em] text-gold">
+                <span>✦ Live Greeting Preview</span>
+                <span>2027</span>
+              </div>
+              <p class="font-serif italic text-2xl sm:text-3xl text-champagne mb-3" id="sw-preview-to">Dear Friend,</p>
+              <p class="text-sm sm:text-base text-ivory/95 leading-relaxed font-light min-h-[72px]" id="sw-preview-body">
+                Wishing you a joyful, healthy, and super successful 2027! May every dream you chase turn into reality.
+              </p>
+              <p class="mt-4 font-serif italic text-xl text-roseSpark" id="sw-preview-from">— Best wishes</p>
+
+              <div class="mt-6 pt-4 border-t border-hairline flex items-center justify-between gap-2 font-mono text-[9.5px] tracking-[0.08em] text-mist/90">
+                <span>— Crafted with joy via Wishes by Tharu • © 2027 Tharu (github.com/Tharu002)</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <a id="sw-email-btn" href="#" data-cursor="EMAIL"
+                class="min-h-[48px] px-5 py-3 rounded-xl bg-gradient-to-r from-gold to-champagne text-midnight font-mono text-[10px] font-medium uppercase tracking-[0.18em] hover:brightness-110 active:scale-95 transition-all flex items-center justify-center gap-2">
+                <span>✉</span> Send via Email
+              </a>
+              <a id="sw-wa-btn" href="#" target="_blank" rel="noopener noreferrer" data-cursor="WHATSAPP"
+                class="min-h-[48px] px-5 py-3 rounded-xl border border-emerald-400/40 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/25 font-mono text-[10px] font-medium uppercase tracking-[0.18em] transition-all flex items-center justify-center gap-2">
+                <span>💬</span> WhatsApp
+              </a>
+              <button id="sw-copy-btn" type="button" data-cursor="COPY"
+                class="min-h-[48px] px-5 py-3 rounded-xl border border-roseSpark/40 bg-roseSpark/15 text-ivory hover:bg-roseSpark/25 font-mono text-[10px] font-medium uppercase tracking-[0.18em] transition-all flex items-center justify-center gap-2">
+                <span>⧉</span> Copy for IG / Apps
+              </button>
+              <button id="sw-native-btn" type="button" data-cursor="SHARE"
+                class="min-h-[48px] px-5 py-3 rounded-xl border border-hairline bg-sapphire/70 text-champagne hover:border-gold/70 font-mono text-[10px] font-medium uppercase tracking-[0.18em] transition-all flex items-center justify-center gap-2">
+                <span>↗</span> Share Anywhere
+              </button>
+            </div>
+            <button id="sw-burst-btn" type="button" data-cursor="SPARKLE"
+              class="min-h-[44px] w-full px-5 py-2.5 rounded-full border border-gold/30 bg-midnight/50 hover:border-gold font-mono text-[10px] uppercase tracking-[0.2em] text-gold transition-colors">
+              ✨ Pop Celebration Fireworks
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CREATOR SIGNATURE CARD (THARU) -->
+    <section id="creator" class="border-b border-hairline bg-sapphire/40">
+      <div class="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-16 sm:py-20 reveal">
+        <div class="rounded-3xl border border-gold/30 bg-gradient-to-br from-sapphireLight/90 via-sapphire/80 to-midnight/95 p-7 sm:p-12 shadow-[0_20px_60px_rgba(0,0,0,0.35)] relative overflow-hidden">
+          <div class="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-gold/10 blur-3xl"></div>
+          <div class="pointer-events-none absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-roseSpark/10 blur-3xl"></div>
+
+          <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+            <div class="max-w-xl">
+              <p class="font-mono text-[10px] uppercase tracking-[0.24em] text-champagne mb-3">✦ Crafted & Wished by</p>
+              <h2 class="font-serif font-medium text-4xl sm:text-5xl text-ivory">
+                Tharu <span class="italic text-gold font-normal">— Wishing You a Magical 2027</span>
+              </h2>
+              <p class="mt-3 text-sm sm:text-base text-mist leading-relaxed font-light">
+                Built with care as a personal New Year greeting for friends, family, and everyone passing by. Let's stay connected in 2027!
+              </p>
+            </div>
+
+            <div class="flex flex-col sm:flex-row flex-wrap gap-3">
+              <a href="https://github.com/Tharu002" target="_blank" rel="noopener noreferrer" data-cursor="GITHUB"
+                class="min-h-[48px] inline-flex items-center gap-3 px-5 py-3 rounded-xl border border-hairline bg-midnight/65 hover:border-gold/70 hover:bg-sapphireLight transition-all group">
+                <svg class="w-5 h-5 text-gold shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" clip-rule="evenodd"/>
+                </svg>
+                <div class="text-left">
+                  <div class="font-mono text-[9px] uppercase tracking-[0.18em] text-mist">GitHub</div>
+                  <div class="text-sm text-ivory font-medium group-hover:text-champagne">@Tharu002</div>
+                </div>
+              </a>
+
+              <a href="https://www.instagram.com/02_thar_u/" target="_blank" rel="noopener noreferrer" data-cursor="INSTA"
+                class="min-h-[48px] inline-flex items-center gap-3 px-5 py-3 rounded-xl border border-hairline bg-midnight/65 hover:border-roseSpark/70 hover:bg-sapphireLight transition-all group">
+                <svg class="w-5 h-5 text-roseSpark shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zm0 10.162a3.999 3.999 0 110-7.998 3.999 3.999 0 010 7.998zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/>
+                </svg>
+                <div class="text-left">
+                  <div class="font-mono text-[9px] uppercase tracking-[0.18em] text-mist">Instagram</div>
+                  <div class="text-sm text-ivory font-medium group-hover:text-champagne">@02_thar_u</div>
+                </div>
+              </a>
+
+              <a href="https://www.linkedin.com/in/tharushi-sanjana-1b5417223" target="_blank" rel="noopener noreferrer" data-cursor="LINKEDIN"
+                class="min-h-[48px] inline-flex items-center gap-3 px-5 py-3 rounded-xl border border-hairline bg-midnight/65 hover:border-champagne/70 hover:bg-sapphireLight transition-all group">
+                <svg class="w-5 h-5 text-champagne shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/>
+                </svg>
+                <div class="text-left">
+                  <div class="font-mono text-[9px] uppercase tracking-[0.18em] text-mist">LinkedIn</div>
+                  <div class="text-sm text-ivory font-medium group-hover:text-champagne">Tharushi Sanjana</div>
+                </div>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="relative z-10 bg-midnight">
+    <div class="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 py-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
+      <div>
+        <p class="font-serif italic text-xl gold-gradient-text">Wishes by Tharu — 2027</p>
+        <p class="font-mono text-[10px] uppercase tracking-[0.18em] text-mist mt-1">
+          © 2027 Wishes by Tharu · Developed with warmth by Tharu
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-5">
+        <button id="open-personalize" type="button" data-cursor="EDIT"
+          class="min-h-[40px] px-4 py-2 rounded-full border border-gold/40 font-mono text-[10px] uppercase tracking-[0.18em] text-gold hover:bg-gold hover:text-midnight transition-colors">
+          Personalize Card
+        </button>
+        <a href="#top" data-cursor="TOP" class="font-mono text-[10px] uppercase tracking-[0.18em] text-mist hover:text-ivory transition-colors">
+          Back to top ↑
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- READING DRAWER -->
+  <div id="essay-drawer" class="drawer-backdrop fixed inset-0 z-50 bg-midnight/80 backdrop-blur-sm flex items-end md:items-stretch md:justify-end" aria-hidden="true">
+    <div class="drawer-panel w-full md:max-w-xl max-h-[88vh] md:max-h-full md:h-full bg-sapphire border-t md:border-t-0 md:border-l border-hairline rounded-t-3xl md:rounded-none overflow-y-auto p-6 sm:p-10 flex flex-col justify-between">
+      <div>
+        <div class="w-12 h-1 bg-ivory/20 rounded-full mx-auto mb-5 md:hidden"></div>
+        <div class="flex items-center justify-between pb-5 border-b border-hairline">
+          <span id="drawer-index" class="font-mono text-[10px] uppercase tracking-[0.22em] text-gold">01 / Wish</span>
+          <button id="close-essay-drawer" type="button" data-cursor="CLOSE"
+            class="min-h-[38px] font-mono text-[10px] uppercase tracking-[0.2em] text-ivory hover:text-gold transition-colors px-3.5 py-1.5 border border-hairline rounded-full">
+            Close ✕
+          </button>
+        </div>
+        <h3 id="drawer-title" class="mt-7 font-serif font-medium text-4xl sm:text-5xl text-ivory leading-tight"></h3>
+        <p id="drawer-subtitle" class="mt-3 font-serif italic text-xl text-champagne"></p>
+        <div id="drawer-body" class="mt-7 space-y-5 text-ivory/90 text-base leading-[1.8] font-light"></div>
+      </div>
+      <div class="mt-10 pt-5 border-t border-hairline flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.18em] text-mist">
+        <span>With love from Tharu</span>
+        <span>Happy 2027 ✦</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- PERSONALIZATION DRAWER -->
+  <div id="personalize-drawer" class="drawer-backdrop fixed inset-0 z-50 bg-midnight/80 backdrop-blur-sm flex items-end md:items-stretch md:justify-end" aria-hidden="true">
+    <div class="drawer-panel w-full md:max-w-md max-h-[85vh] md:max-h-full md:h-full bg-sapphire border-t md:border-t-0 md:border-l border-hairline rounded-t-3xl md:rounded-none overflow-y-auto p-6 sm:p-9 flex flex-col justify-between">
+      <div>
+        <div class="w-12 h-1 bg-ivory/20 rounded-full mx-auto mb-5 md:hidden"></div>
+        <div class="flex items-center justify-between pb-5 border-b border-hairline">
+          <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-gold">Personalize Greeting</span>
+          <button id="close-personalize" type="button" data-cursor="CLOSE"
+            class="min-h-[38px] font-mono text-[10px] uppercase tracking-[0.2em] text-ivory hover:text-gold transition-colors px-3.5 py-1.5 border border-hairline rounded-full">
+            Close ✕
+          </button>
+        </div>
+        <p class="mt-5 text-sm text-mist font-light leading-relaxed">
+          Customize the greeting line and sender name before sharing this card. Saved automatically in your browser.
+        </p>
+
+        <form id="personalize-form" class="mt-6 space-y-5">
+          <div>
+            <label for="p-kicker" class="block font-mono text-[10px] uppercase tracking-[0.2em] text-champagne mb-2">Greeting Line</label>
+            <input id="p-kicker" type="text" maxlength="80"
+              class="min-h-[46px] w-full bg-midnight/70 border border-hairline px-4 py-3 text-sm text-ivory rounded-xl focus:outline-none focus:border-gold" />
+          </div>
+          <div>
+            <label for="p-sender" class="block font-mono text-[10px] uppercase tracking-[0.2em] text-champagne mb-2">Sender Name</label>
+            <input id="p-sender" type="text" maxlength="40"
+              class="min-h-[46px] w-full bg-midnight/70 border border-hairline px-4 py-3 text-sm text-ivory rounded-xl focus:outline-none focus:border-gold" />
+          </div>
+          <div class="flex items-center gap-3 pt-2">
+            <button type="submit" data-cursor="SAVE"
+              class="min-h-[46px] flex-1 px-5 py-3 rounded-full bg-gradient-to-r from-gold to-champagne text-midnight font-mono text-[10px] font-medium uppercase tracking-[0.2em] hover:brightness-110 transition-all">
+              Save
+            </button>
+            <button id="reset-personalize" type="button" data-cursor="RESET"
+              class="min-h-[46px] px-5 py-3 rounded-full border border-hairline text-mist font-mono text-[10px] uppercase tracking-[0.2em] hover:text-ivory transition-colors">
+              Reset
+            </button>
+          </div>
+        </form>
+      </div>
+      <div class="mt-8 pt-4 border-t border-hairline font-mono text-[9px] uppercase tracking-[0.18em] text-mist">
+        Developed by Tharu · @Tharu002
+      </div>
+    </div>
+  </div>
+
+  <!-- UNSEAL CAPSULE MODAL -->
+  <div id="unseal-modal" class="drawer-backdrop fixed inset-0 z-50 bg-midnight/85 backdrop-blur-sm flex items-center justify-center p-4" aria-hidden="true">
+    <div class="w-full max-w-lg bg-sapphire border border-gold/40 p-7 sm:p-9 rounded-2xl shadow-2xl relative">
+      <div class="flex items-center justify-between mb-5 pb-4 border-b border-hairline">
+        <span id="unseal-id" class="font-mono text-[10px] uppercase tracking-[0.2em] text-gold">CAPSULE</span>
+        <button id="close-unseal" type="button" data-cursor="CLOSE"
+          class="min-h-[36px] px-3 font-mono text-[10px] uppercase tracking-[0.2em] text-mist hover:text-ivory">Close ✕</button>
+      </div>
+      <p class="font-mono text-[10px] uppercase tracking-[0.2em] text-mist mb-1">To</p>
+      <h4 id="unseal-to" class="font-serif italic text-3xl text-ivory mb-5"></h4>
+      <p id="unseal-body" class="text-sm sm:text-base text-ivory/90 leading-relaxed whitespace-pre-wrap font-light border-l-2 border-gold/50 pl-4"></p>
+      <p id="unseal-date" class="mt-7 font-mono text-[10px] uppercase tracking-[0.18em] text-mist"></p>
+    </div>
+  </div>
+
+  <!-- Scripts (order matters) -->
+  <script src="js/config.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/fireworks.js"></script>
+  <script src="js/countdown.js"></script>
+  <script src="js/essays.js"></script>
+  <script src="js/sky.js"></script>
+  <script src="js/share.js"></script>
+  <script src="js/capsule.js"></script>
+  <script src="js/personalize.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
